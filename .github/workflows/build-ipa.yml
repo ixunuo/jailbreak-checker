@@ -1,0 +1,59 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -project JailbreakChecker.xcodeproj \
+            -scheme JailbreakChecker \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          APP=$(find build -name 'JailbreakChecker.app' -path '*Release-iphoneos*' | head -1)
+          echo "App: $APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r JailbreakChecker.ipa Payload
+          ls -lh JailbreakChecker.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JailbreakChecker-ipa
+          path: JailbreakChecker.ipa
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" JailbreakChecker.ipa \
+            --title "JailbreakChecker $TAG" \
+            --notes "未签名 IPA，用 SideStore/AltStore 自签安装。检测项：URL Scheme、rootful/rootless 特征文件、Preferences plist 清单、cfprefsd 探针、沙盒写入、fork、dyld 注入库、环境变量、符号链接、根卷可写、开放端口、隐藏插件类、调试器。每项命中给出证据与原因。" \
+            || gh release upload "$TAG" JailbreakChecker.ipa --clobber
