@@ -1,0 +1,41 @@
+name: JailbreakChecker
+options:
+  bundleIdPrefix: com.ixunuo
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  JailbreakChecker:
+    type: application
+    platform: iOS
+    sources:
+      - JailbreakChecker
+    info:
+      path: JailbreakChecker/Info.plist
+      properties:
+        CFBundleDisplayName: 越狱检测
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        LSApplicationQueriesSchemes:
+          - cydia
+          - sileo
+          - zbra
+          - filza
+          - undecimus
+          - dopamine
+          - palera1n
+          - activator
+          - trollstore
+          - installer
+          - apt
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ixunuo.jailbreakchecker
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
