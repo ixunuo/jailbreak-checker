@@ -158,6 +158,8 @@ enum JailbreakEngine {
             "com.spark.snowboardprefs", "kr.xsf1re.vnodebypass",
             "com.ichitaso.otadisablerts", "chaoge.ChargeLimiter", "us.diatr.shshd",
             "me.jjolano.shadow", "me.jjolano.shadow.blacklist",
+            "me.jjolano.shadow.apps", "me.jjolano.shadow.apps.compat.tweak",
+            "me.jjolano.shadow.apps.lockdown", "me.jjolano.shadow.apps.dlfcn",
         ]
         var hit = false
         for base in ["/var/mobile/Library/Preferences", "/var/root/Library/Preferences"] {
@@ -178,13 +180,22 @@ enum JailbreakEngine {
 
     // -- 4. cfprefsd suite probe ---------------------------------------------
     static func checkCFPrefsProbe(_ r: inout CheckResult) {
-        let suites = [
-            "/var/mobile/Library/Preferences/xyz.willy.Zebra",
-            "/var/mobile/Library/Preferences/org.coolstar.SileoStore",
-            "/var/mobile/Library/Preferences/com.tigisoftware.Filza",
-            "com.opa334.choicyprefs", "com.spark.snowboardprefs",
-            "org.coolstar.SileoStore", "xyz.willy.Zebra",
+        let names = [
+            "com.saurik.Cydia", "com.opa334.Dopamine", "org.coolstar.SileoStore",
+            "xyz.willy.Zebra", "com.tigisoftware.Filza", "com.tigisoftware.Filza000",
+            "com.tigisoftware.ADManager", "ws.hbang.Terminal", "wiki.qaq.TrollFools",
+            "com.serena.Antoine", "com.samiiau.loader", "pisshill.usprebooter",
+            "com.xxtouch.XXTExplorer", "ru.domo.cocoatop64",
+            "com.opa334.choicyprefs", "com.opa334.craneprefs", "com.opa334.sandyd",
+            "com.spark.snowboardprefs", "kr.xsf1re.vnodebypass",
+            "com.ichitaso.otadisablerts", "chaoge.ChargeLimiter", "us.diatr.shshd",
+            "me.jjolano.shadow", "me.jjolano.shadow.blacklist",
+            "me.jjolano.shadow.apps", "me.jjolano.shadow.apps.compat.tweak",
+            "me.jjolano.shadow.apps.lockdown", "me.jjolano.shadow.apps.dlfcn",
         ]
+        // Probe each domain both as a bundle-id suite and as a full plist path
+        // suite; a stock cfprefsd answers neither for jailbreak tools.
+        let suites = names + names.map { "/var/mobile/Library/Preferences/\($0)" }
         var hit = false
         for suite in suites {
             let value = CFPreferencesCopyAppValue("enabled" as CFString, suite as CFString)
