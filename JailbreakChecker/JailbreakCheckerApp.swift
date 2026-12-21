@@ -222,7 +222,14 @@ enum JailbreakEngine {
 
     // -- 6. fork ---------------------------------------------------------------
     static func checkFork(_ r: inout CheckResult) {
-        let pid = fork()
+        // fork is marked unavailable in the iOS SDK; resolve it at runtime.
+        typealias ForkFn = @convention(c) () -> Int32
+        guard let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "fork") else {
+            r.passedChecks.append("沙盒逃逸：fork 符号不可用")
+            return
+        }
+        let forkFn = unsafeBitCast(sym, to: ForkFn.self)
+        let pid = forkFn()
         if pid == 0 {
             _exit(0)
         } else if pid > 0 {
